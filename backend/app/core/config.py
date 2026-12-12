@@ -36,8 +36,8 @@ class Settings(BaseSettings):
     local_embedding_model: str = "BAAI/bge-small-en-v1.5"
 
     # Indexing & Retrieval
-    max_repo_files: int = 250
-    max_file_size_kb: int = 256
+    max_repo_files: int = 50
+    max_file_size_kb: int = 100
     top_k_retrieval: int = 8
 
     # Storage
