@@ -55,6 +55,7 @@ class HybridCodeIndex:
         safe_id = validate_repo_id(repo_id)
         return self.settings.indexes_dir / safe_id
 
+    
     def build_and_save(
         self,
         repo_id: str,
@@ -66,32 +67,55 @@ class HybridCodeIndex:
             raise VectorIndexError("Cannot build FAISS index: no code chunks extracted.")
 
         embedder = get_embeddings_client(embedding_provider, embedding_model)
-        texts = [format_chunk_for_embedding(c) for c in chunks]
-
-        # Batch embed documents
-        all_vectors: List[List[float]] = []
-        batch_size = 8
-        for start in range(0, len(texts), batch_size):
-            batch = texts[start : start + batch_size]
-            all_vectors.extend(embedder.embed_documents(batch))
-
-        if len(all_vectors) != len(chunks):
-            raise VectorIndexError("Embedding count mismatch while building FAISS index.")
-
-        matrix = _normalize_vectors(np.array(all_vectors, dtype="float32"))
-        dim = int(matrix.shape[1])
-
-        index = faiss.IndexFlatIP(dim)
-        index.add(matrix)
-
         idx_dir = self._index_dir(repo_id)
         idx_dir.mkdir(parents=True, exist_ok=True)
 
+        index = None
+        dim = 0
+        batch_size = 4
+
+        # Generate embeddings and add them directly to FAISS.
+        # This avoids storing every embedding in a separate Python list.
+        for start in range(0, len(chunks), batch_size):
+            batch_chunks = chunks[start : start + batch_size]
+            batch_texts = [
+                format_chunk_for_embedding(chunk)
+                for chunk in batch_chunks
+            ]
+
+            vectors = embedder.embed_documents(batch_texts)
+
+            if len(vectors) != len(batch_chunks):
+                raise VectorIndexError(
+                    "Embedding count mismatch while building FAISS index."
+                )
+
+            matrix = np.asarray(vectors, dtype=np.float32)
+            matrix = _normalize_vectors(matrix)
+
+            if index is None:
+                dim = int(matrix.shape[1])
+                index = faiss.IndexFlatIP(dim)
+
+            index.add(matrix)
+
+            del vectors, matrix, batch_texts, batch_chunks
+
+        if index is None or index.ntotal != len(chunks):
+            raise VectorIndexError(
+                "FAISS index construction was incomplete."
+            )
+
         faiss.write_index(index, str(idx_dir / "code.faiss"))
+
         (idx_dir / "chunks.json").write_text(
-            json.dumps([c.model_dump() for c in chunks], ensure_ascii=False),
+            json.dumps(
+                [c.model_dump() for c in chunks],
+                ensure_ascii=False,
+            ),
             encoding="utf-8",
         )
+
         (idx_dir / "index_meta.json").write_text(
             json.dumps(
                 {
@@ -105,7 +129,9 @@ class HybridCodeIndex:
             ),
             encoding="utf-8",
         )
+
         return dim
+
 
     def search(
         self, repo_id: str, query: str, top_k: int = 8
