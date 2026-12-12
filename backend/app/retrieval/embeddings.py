@@ -23,7 +23,7 @@ class FastEmbedLangChainAdapter(Embeddings):
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         if not texts:
             return []
-        return [vec.tolist() for vec in self._model.embed(texts, batch_size=32)]
+        return [vec.tolist() for vec in self._model.embed(texts, batch_size=8)]
 
     def embed_query(self, text: str) -> List[float]:
         vecs = list(self._model.query_embed(text))

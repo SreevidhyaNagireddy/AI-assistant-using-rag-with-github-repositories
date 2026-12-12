@@ -70,7 +70,7 @@ class HybridCodeIndex:
 
         # Batch embed documents
         all_vectors: List[List[float]] = []
-        batch_size = 64
+        batch_size = 8
         for start in range(0, len(texts), batch_size):
             batch = texts[start : start + batch_size]
             all_vectors.extend(embedder.embed_documents(batch))
