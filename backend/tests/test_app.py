@@ -31,6 +31,14 @@ def test_health_endpoint():
     assert "indexed_repositories" in data
 
 
+def test_production_static_frontend_serving():
+    dist_index = BACKEND_DIR.parent / "frontend" / "dist" / "index.html"
+    if dist_index.is_file():
+        root_resp = client.get("/")
+        assert root_resp.status_code == 200
+        assert "CodeRAG Studio" in root_resp.text
+
+
 def test_github_url_validation():
     canonical, owner, repo = validate_github_url("https://github.com/tiangolo/fastapi.git")
     assert canonical == "https://github.com/tiangolo/fastapi"

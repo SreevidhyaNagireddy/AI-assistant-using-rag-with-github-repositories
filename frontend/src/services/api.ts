@@ -11,9 +11,16 @@ import type {
   SettingsStatusResponse,
 } from "../types/api";
 
-const API_BASE =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ||
-  "/api";
+const rawBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
+export const API_BASE =
+  rawBase !== undefined && rawBase !== ""
+    ? rawBase.replace(/\/$/, "")
+    : import.meta.env.DEV
+      ? "/api"
+      : "";
+
+export const DOCS_URL =
+  API_BASE === "/api" ? "http://localhost:8000/docs" : `${API_BASE}/docs`;
 
 export class ApiError extends Error {
   status: number;

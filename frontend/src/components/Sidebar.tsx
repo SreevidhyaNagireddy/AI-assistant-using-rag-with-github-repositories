@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { HealthResponse, PageView, RepositorySummary } from "../types/api";
+import { DOCS_URL } from "../services/api";
 
 interface SidebarProps {
   activePage: PageView;
@@ -202,7 +203,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           </div>
           <a
-            href="http://localhost:8000/docs"
+            href={DOCS_URL}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 pt-1 text-[11px] text-cyan-400 hover:text-cyan-300"

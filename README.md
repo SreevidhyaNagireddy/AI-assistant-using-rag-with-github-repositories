@@ -73,22 +73,33 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Start the FastAPI backend:
+Start the FastAPI backend (recommended on Windows using the venv python directly):
 
 ```powershell
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+.\start-backend.ps1
+# or manually:
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Swagger UI API documentation is available at: `http://localhost:8000/docs`
+Swagger UI API documentation is available at: `http://127.0.0.1:8000/docs`
 
 ### 3. Frontend Setup
 
 In a second terminal:
 
 ```powershell
+.\start-frontend.ps1
+# or manually:
 cd frontend
 npm install
 npm run dev
+```
+
+Or launch both servers together from the project root:
+
+```powershell
+.\start.ps1
 ```
 
 Open the application at: `http://localhost:5173`
@@ -113,6 +124,33 @@ Open the application at: `http://localhost:5173`
 | `GET` | `/chat/history` | Retrieve persisted conversation history |
 | `DELETE` | `/chat/history` | Clear conversation history |
 | `POST` | `/evaluate` | Run RAGAS faithfulness & relevancy evaluation |
+
+---
+
+## Production Deployment (Docker, Render, Railway)
+
+This repository includes a multi-stage `Dockerfile` that builds the React frontend (`frontend/dist`) and serves both the SPA and FastAPI REST API from a single container on `${PORT:-8000}`.
+
+### Option A: Render (via `render.yaml`)
+
+1. Push your repository to GitHub.
+2. In the Render dashboard, click **New + -> Blueprint** and select this repository.
+3. Render automatically reads `render.yaml`, builds `Dockerfile`, and attaches a persistent disk at `/app/data`.
+4. Add `OPENAI_API_KEY` (and optional `GITHUB_TOKEN`) in the Render Environment tab.
+
+### Option B: Railway (via `railway.toml`)
+
+1. Click **New Project -> Deploy from GitHub repo** in Railway.
+2. Railway automatically detects `Dockerfile` and `railway.toml` (`/health` healthcheck).
+3. Add a persistent volume mounted at `/app/data` and set `OPENAI_API_KEY` in Variables.
+
+### Option C: Local Docker Compose
+
+```powershell
+docker compose up --build
+```
+
+Then open `http://localhost:8000` (UI) and `http://localhost:8000/docs` (Swagger UI).
 
 ---
 

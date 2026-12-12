@@ -1,0 +1,20 @@
+services:
+  coderag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: coderag-studio
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DATA_DIR=/app/data
+      - STATIC_DIR=/app/static
+      - EMBEDDING_PROVIDER=local
+    volumes:
+      - coderag_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  coderag_data:

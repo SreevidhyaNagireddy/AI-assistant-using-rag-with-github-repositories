@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: coderag-studio
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    healthCheckPath: /health
+    disk:
+      name: coderag-data
+      mountPath: /app/data
+      sizeGB: 5
+    envVars:
+      - key: EMBEDDING_PROVIDER
+        value: local
+      - key: OPENAI_CHAT_MODEL
+        value: gpt-4o-mini
+      - key: DATA_DIR
+        value: /app/data
+      - key: STATIC_DIR
+        value: /app/static
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
