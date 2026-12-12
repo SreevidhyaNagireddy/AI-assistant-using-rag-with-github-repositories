@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "highlight.js/styles/atom-one-dark.css";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #06080d;
+    background-image:
+      radial-gradient(circle at 18% 0%, rgba(6, 182, 212, 0.08), transparent 38%),
+      radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.06), transparent 36%),
+      radial-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
+    color: #e4e4e7;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* Crisp dark obsidian scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080b12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1f2736;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2f3b52;
+}
+
+/* Keep highlight.js transparent inside custom dark code panels */
+.hljs {
+  background: transparent !important;
+  padding: 0 !important;
+}
